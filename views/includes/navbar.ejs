@@ -10,7 +10,14 @@
 
   <div class="nav-actions">
     <a href="/cart" class="cart" aria-label="Cart">🛒</a>
-    <a href="/login" class="btn">Login</a>
-    <a href="/signup" class="btn btn-primary">Sign up</a>
+    <% if (currentUser) { %>
+  <span>Hi, <%= currentUser %></span>
+  <a href="/logout" class="btn">Logout</a>
+<% } else { %>
+  <a href="/login" class="btn">Login</a>
+  <a href="/signup" class="btn btn-primary">Sign up</a>
+<% } %>
+    <!-- <a href="/login" class="btn">Login</a>
+    <a href="/signup" class="btn btn-primary">Sign up</a> -->
   </div>
 </header>

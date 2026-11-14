@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const Product = require("./models/product");
 
-const MONGO_URL = "YAHAN_APNA_MONGO_URL_DAALO";
+const MONGO_URL = "mongodb://127.0.0.1:27017/PlantCare";
 
 const products = [
   { name: "Nitrogen mix", price: 299, info: "For leafy plants" },
