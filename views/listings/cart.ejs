@@ -1,22 +1,54 @@
 <% layout("/layouts/boilerplate") %>
 
 <main class="cart-box">
-  <h1>Your cart</h1>
+  <h1>Your Cart</h1>
 
-  <% items.forEach(item => { %>
-    <div class="cart-row">
-      <div>
-        <strong><%= item.name %></strong>
-        <p class="muted">Qty: <%= item.qty %></p>
+  <% if (cart.length === 0) { %>
+    <p class="no-results">Your cart is empty.</p>
+    <a href="/shop" class="btn btn-primary">Browse fertilizers</a>
+  <% } else { %>
+    <div class="table-wrap">
+    <table class="cart-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% cart.forEach(item => { %>
+        <tr>
+  <td><%= item.name %></td>
+  <td>Rs <%= item.price %></td>
+  <td>
+    <form action="/cart/update/<%= item.productId %>" method="POST" class="qty-form">
+      <button type="submit" name="action" value="dec" class="qty-btn">−</button>
+      <span><%= item.qty %></span>
+      <button type="submit" name="action" value="inc" class="qty-btn">+</button>
+    </form>
+  </td>
+  <td>Rs <%= item.price * item.qty %></td>
+  <td>
+    <form action="/cart/update/<%= item.productId %>" method="POST">
+      <button type="submit" name="action" value="remove" class="remove-btn">Remove</button>
+    </form>
+  </td>
+</tr>
+        <% }) %>
+      </tbody>
+    </table>
       </div>
-      <span>Rs <%= item.price * item.qty %></span>
-    </div>
-  <% }) %>
 
-  <div class="cart-total">
-    <strong>Total</strong>
-    <strong>Rs <%= total %></strong>
-  </div>
 
-  <a href="/order-success" class="btn btn-primary btn-lg">Place order</a>
+<div class="cart-summary">
+    <p class="cart-total">Total: Rs <%= total %></p>
+    <div class="cart-actions">
+  <a href="/shop" class="btn">Continue shopping</a>
+  <a href="/checkout" class="btn btn-primary">Proceed to checkout</a>
+</div>
+</div>
+  <% } %>
 </main>

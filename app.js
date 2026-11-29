@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
@@ -9,17 +10,18 @@ const Product = require("./models/product");
 const bcrypt = require("bcryptjs");
 const User = require("./models/user");
 const session = require("express-session");
+const Order = require("./models/order");
 
 main()
 .then( () => {
- console.log("connected sucessfilly");
+ console.log("connected successfully");
 })
 .catch((err) =>{
   console.log(err);
 });
 
 async function main(){
-  await mongoose.connect('mongodb://127.0.0.1:27017/PlantCare');
+await mongoose.connect(process.env.MONGO_URL);
 }
 
 app.set("view engine", "ejs");
@@ -29,13 +31,17 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 app.use(session({
-  secret: "plantcare-secret",
+  secret: process.env.SESSION_SECRET,
   resave: false,
   saveUninitialized: false,
 }));
 
+
 app.use((req, res, next) => {
   res.locals.currentUser = req.session.userName || null;
+  res.locals.cartCount = (req.session.cart || []).reduce((sum, i) => sum + i.qty, 0);
+  res.locals.flash = req.session.flash || null;
+  delete req.session.flash;
   next();
 });
 
@@ -109,8 +115,14 @@ app.get("/signup", (req, res) => {
 
 // Shop route
 app.get("/shop", async (req, res) => {
-  const products = await Product.find({});
-  res.render("listings/shop", { products });
+  const q = (req.query.q || "").trim();
+  let filter = {};
+  if (q) {
+    const safe = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter = { name: { $regex: safe, $options: "i" } };
+  }
+  const products = await Product.find(filter);
+  res.render("listings/shop", { products, q });
 });
 
 
@@ -123,12 +135,48 @@ app.get("/about", (req, res) => {
 
 //cart route
 app.get("/cart", (req, res) => {
-  const items = [
-    { name: "Nitrogen mix", price: 299, qty: 1 },
-    { name: "Organic compost", price: 199, qty: 2 },
-  ];
-  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  res.render("listings/cart", { items, total });
+  const cart = req.session.cart || [];
+  const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  res.render("listings/cart", { cart, total });
+});
+
+
+//cart update route
+app.post("/cart/add/:id", async (req, res) => {
+  const product = await Product.findById(req.params.id);
+  if (!product) return res.redirect("/shop");
+
+  if (!req.session.cart) req.session.cart = [];
+
+  const id = String(product._id);
+  const item = req.session.cart.find((i) => i.productId === id);
+
+  if (item) {
+    item.qty += 1;
+  } else {
+    req.session.cart.push({
+      productId: id,
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      qty: 1,
+    });
+  }
+
+  req.session.flash = `${product.name} added to cart`;
+  res.redirect(req.get("Referer") || "/shop");
+});
+
+
+//
+app.get("/checkout", (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+
+  const cart = req.session.cart || [];
+  if (cart.length === 0) return res.redirect("/cart");
+
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  res.render("listings/checkout", { cart, total });
 });
 
 

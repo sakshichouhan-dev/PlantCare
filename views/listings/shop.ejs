@@ -3,6 +3,14 @@
 <main class="shop-box">
   <h1>Fertilizers</h1>
 
+<% if (q) { %>
+  <p class="search-info">Showing results for "<strong><%= q %></strong>"</p>
+<% } %>
+
+<% if (products.length === 0) { %>
+  <p class="no-results">No fertilizers found. Try searching for something else.</p>
+<% } %>
+
   <div class="shop-grid">
     <% products.forEach(p => { %>
       <div class="product-card">
@@ -10,8 +18,21 @@
         <h3><%= p.name %></h3>
         <p class="muted"><%= p.info %></p>
         <p><strong>Rs <%= p.price %></strong></p>
-        <a href="/cart" class="btn btn-primary">Add to cart</a>
+       <form action="/cart/add/<%= p._id %>" method="POST">
+  <button type="submit" class="btn btn-primary">Add to cart</button>
+</form>
       </div>
     <% }) %>
   </div>
 </main>
+
+<% if (flash) { %>
+  <div class="toast"><%= flash %></div>
+<% } %>
+
+<% if (cartCount > 0) { %>
+  <div class="cart-bar">
+    <span><%= cartCount %> item(s) in your cart</span>
+    <a href="/cart" class="btn btn-primary">View cart</a>
+  </div>
+<% } %>

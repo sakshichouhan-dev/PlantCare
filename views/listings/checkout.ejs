@@ -1,0 +1,34 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="cart-box">
+  <h1>Checkout</h1>
+
+  <h3>Order summary</h3>
+  <ul class="summary-list">
+    <% cart.forEach(item => { %>
+      <li><%= item.name %> x <%= item.qty %> — Rs <%= item.price * item.qty %></li>
+    <% }) %>
+  </ul>
+  <p class="cart-total">Total: Rs <%= total %></p>
+
+  <form action="/order" method="POST" class="checkout-form">
+    <label>Full name</label>
+    <input type="text" name="name" required>
+
+    <label>Phone number</label>
+    <input type="tel" name="phone" required>
+
+    <label>Delivery address</label>
+    <textarea name="address" rows="3" required></textarea>
+
+    <label>Payment method</label>
+    <select name="paymentMethod">
+      <option>Cash on Delivery</option>
+      <option>UPI (demo)</option>
+      <option>Card (demo)</option>
+    </select>
+
+    <p class="muted">This is a demo. No real payment is taken.</p>
+    <button type="submit" class="btn btn-primary">Place order</button>
+  </form>
+</main>
