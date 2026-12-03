@@ -5,6 +5,7 @@ const productSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   info: String,
   image: String,
+  icon: String,
 });
 
 module.exports = mongoose.model("Product", productSchema);

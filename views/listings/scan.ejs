@@ -1,21 +1,27 @@
 <% layout("/layouts/boilerplate") %>
 
 <main class="scan-box">
-  <h1>Upload a plant photo</h1>
-  <p class="muted">Add a clear photo of the leaf or plant</p>
+  <h1>Scan your plant</h1>
+  <p class="muted">Upload a clear photo of a leaf or the whole plant.</p>
 
-  <label class="drop" for="photo">
-    <span>Tap here to choose a photo</span>
-    <input type="file" id="photo" accept="image/*" hidden>
-  </label>
+  <form id="scanForm">
+    <label class="upload-area" for="photo">
+      <img id="preview" alt="Selected plant photo" hidden>
+      <span id="uploadText">Click here to choose a photo</span>
+    </label>
+    <input type="file" id="photo" name="photo" accept="image/*" hidden>
+    <button type="submit" id="scanBtn" class="btn btn-primary" disabled>Scan plant</button>
+  </form>
 
-  <div id="preview" class="preview" hidden>
-    <img id="previewImg" alt="Selected plant photo">
-    <span id="fileName"></span>
-  </div>
+  <p id="status" class="muted"></p>
 
-  <p id="error" class="error" hidden>Please select a plant photo first.</p>
-  <button id="analyzeBtn" class="btn btn-primary btn-lg">Analyze plant</button>
+  <section id="result" class="result-card" hidden>
+    <h2 id="plantName"></h2>
+    <p><strong>Health:</strong> <span id="plantHealth"></span></p>
+    <p><strong>Suggested fertilizer:</strong> <span id="fertName"></span></p>
+    <p id="demoNote" class="muted" hidden>This is a demo result. The AI service is not connected yet.</p>
+    <a id="shopLink" class="btn btn-primary" href="/shop">Find in shop</a>
+  </section>
 </main>
 
 <script src="/js/scan.js"></script>

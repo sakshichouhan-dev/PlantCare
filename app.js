@@ -180,9 +180,61 @@ app.get("/checkout", (req, res) => {
 });
 
 
+//logout route
+app.get("/favicon.ico", (req, res) => {
+  res.type("image/svg+xml");
+  res.sendFile(path.join(__dirname, "public", "image", "leaf.svg"));
+});
+
+
 //order-success route
-app.get("/order-success", (req, res) => {
-  res.render("listings/order-success");
+app.post("/order", async (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+
+  const cart = req.session.cart || [];
+  if (cart.length === 0) return res.redirect("/cart");
+
+  const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const order = await Order.create({
+    user: req.session.userId,
+    items: cart.map((i) => ({
+      productId: i.productId,
+      name: i.name,
+      price: i.price,
+      qty: i.qty,
+    })),
+    total,
+    name: req.body.name,
+    phone: req.body.phone,
+    address: req.body.address,
+    paymentMethod: req.body.paymentMethod,
+  });
+
+  req.session.cart = [];
+  res.redirect(`/order-success/${order._id}`);
+});
+
+app.get("/order-success/:id", async (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order || String(order.user) !== String(req.session.userId)) {
+      return res.redirect("/shop");
+    }
+    res.render("listings/order-success", { order });
+  } catch (err) {
+    res.redirect("/shop");
+  }
+});
+
+//my-orders route
+app.get("/my-orders", async (req, res) => {
+  if (!req.session.userId) return res.redirect("/login");
+
+  const orders = await Order.find({ user: req.session.userId }).sort({ createdAt: -1 });
+  res.render("listings/my-orders", { orders });
 });
 
 app.listen(8080, () =>{

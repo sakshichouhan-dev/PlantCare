@@ -1,0 +1,26 @@
+<% layout("/layouts/boilerplate") %>
+
+<main class="cart-box">
+  <h1>My Orders</h1>
+
+  <% if (orders.length === 0) { %>
+    <p class="no-results">You have not placed any orders yet.</p>
+    <a href="/shop" class="btn btn-primary">Browse fertilizers</a>
+  <% } else { %>
+    <% orders.forEach(order => { %>
+      <div class="order-card">
+        <div class="order-head">
+          <span>Order <strong>#<%= String(order._id).slice(-6).toUpperCase() %></strong></span>
+          <span><%= order.createdAt.toDateString() %></span>
+          <span class="order-status"><%= order.status %></span>
+        </div>
+        <ul class="summary-list">
+          <% order.items.forEach(item => { %>
+            <li><%= item.name %> x <%= item.qty %> — Rs <%= item.price * item.qty %></li>
+          <% }) %>
+        </ul>
+        <p class="order-total">Total: Rs <%= order.total %></p>
+      </div>
+    <% }) %>
+  <% } %>
+</main>
