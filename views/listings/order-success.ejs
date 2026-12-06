@@ -1,7 +1,51 @@
 <% layout("/layouts/boilerplate") %>
 
-<main class="cart-box" style="text-align:center">
-  <h1>Order placed</h1>
-  <p class="muted">Thank you. Your fertilizer order has been received.</p>
-  <a href="/" class="btn btn-primary btn-lg">Back to home</a>
+<main class="cart-box">
+  <h1>Order placed successfully 🎉</h1>
+  <p class="muted">Thank you, <%= order.name %>! Your fertilizer order has been received.</p>
+
+  <p><strong>Order ID:</strong> <%= order._id %></p>
+  <p><strong>Status:</strong> <%= order.status %></p>
+  <p><strong>Payment:</strong> <%= order.paymentMethod %> (demo, no real payment)</p>
+  <p><strong>Phone:</strong> <%= order.phone %></p>
+
+  <p><strong>Delivery address:</strong>
+    <% if (order.shipping && order.shipping.line1) { %>
+      <%= order.shipping.line1 %><% if (order.shipping.line2) { %>, <%= order.shipping.line2 %><% } %><% if (order.shipping.landmark) { %> (near <%= order.shipping.landmark %>)<% } %>,
+      <%= order.shipping.city %>, <%= order.shipping.state %> - <%= order.shipping.pincode %>
+    <% } else { %>
+      <%= order.address %>
+    <% } %>
+  </p>
+
+  <div class="table-wrap">
+    <table class="cart-table">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% order.items.forEach(item => { %>
+          <tr>
+            <td><%= item.name %></td>
+            <td>Rs <%= item.price %></td>
+            <td><%= item.qty %></td>
+            <td>Rs <%= item.price * item.qty %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cart-summary">
+    <p class="cart-total">Total: Rs <%= order.total %></p>
+    <div class="cart-actions">
+      <a href="/my-orders" class="btn">My orders</a>
+      <a href="/shop" class="btn btn-primary">Continue shopping</a>
+    </div>
+  </div>
 </main>

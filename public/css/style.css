@@ -638,3 +638,14 @@ a.btn-primary:hover {
   border-radius: 10px;
   display: block;
 }
+
+/* Checkout form layout */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.form-row input {
+  width: 100%;
+}

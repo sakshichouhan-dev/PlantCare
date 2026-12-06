@@ -78,12 +78,12 @@ app.get("/login", (req, res) => {
 
   const user = await User.findOne({ email });
   if (!user) {
-    return res.send("Email galat hai. <a href='/login'>Wapas jao</a>");
+    return res.send("Email not found. <a href='/login'>Try again</a>");
   }
 
   const ok = await bcrypt.compare(password, user.password);
   if (!ok) {
-    return res.send("Password galat hai. <a href='/login'>Wapas jao</a>");
+    return res.send("Wrong password. <a href='/login'>Try again</a>");
   }
 
   req.session.userId = user._id;
@@ -207,7 +207,14 @@ app.post("/order", async (req, res) => {
     total,
     name: req.body.name,
     phone: req.body.phone,
-    address: req.body.address,
+       shipping: {
+      line1: req.body.line1,
+      line2: req.body.line2,
+      landmark: req.body.landmark,
+      city: req.body.city,
+      state: req.body.state,
+      pincode: req.body.pincode,
+    },
     paymentMethod: req.body.paymentMethod,
   });
 

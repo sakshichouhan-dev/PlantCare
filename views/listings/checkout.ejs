@@ -11,24 +11,51 @@
   </ul>
   <p class="cart-total">Total: Rs <%= total %></p>
 
-  <form action="/order" method="POST" class="checkout-form">
-    <label>Full name</label>
-    <input type="text" name="name" required>
+ <form action="/order" method="POST" class="checkout-form">
+  <label>Full name</label>
+  <input type="text" name="name" required>
 
-    <label>Phone number</label>
-    <input type="tel" name="phone" required>
+  <label>Phone number</label>
+  <input type="tel" name="phone" pattern="[6-9][0-9]{9}" maxlength="10"
+         title="Enter a valid 10-digit mobile number" required>
 
-    <label>Delivery address</label>
-    <textarea name="address" rows="3" required></textarea>
+  <label>House no., building, street</label>
+  <input type="text" name="line1" required>
 
-    <label>Payment method</label>
-    <select name="paymentMethod">
-      <option>Cash on Delivery</option>
-      <option>UPI (demo)</option>
-      <option>Card (demo)</option>
-    </select>
+  <label>Area, colony (optional)</label>
+  <input type="text" name="line2">
 
-    <p class="muted">This is a demo. No real payment is taken.</p>
-    <button type="submit" class="btn btn-primary">Place order</button>
-  </form>
+  <label>Landmark (optional)</label>
+  <input type="text" name="landmark">
+
+  <div class="form-row">
+    <div>
+      <label>City</label>
+      <input type="text" name="city" required>
+    </div>
+    <div>
+      <label>PIN code</label>
+      <input type="text" name="pincode" pattern="[1-9][0-9]{5}" maxlength="6"
+             title="Enter a valid 6-digit PIN code" required>
+    </div>
+  </div>
+
+  <label>State</label>
+  <select name="state" required>
+    <option value="">Select state</option>
+    <% ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Goa","Gujarat","Haryana","Himachal Pradesh","Jharkhand","Karnataka","Kerala","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Delhi","Jammu and Kashmir","Ladakh","Chandigarh","Puducherry"].forEach(s => { %>
+      <option value="<%= s %>"><%= s %></option>
+    <% }) %>
+  </select>
+
+  <label>Payment method</label>
+  <select name="paymentMethod">
+    <option>Cash on Delivery</option>
+    <option>UPI (demo)</option>
+    <option>Card (demo)</option>
+  </select>
+
+  <p class="muted">This is a demo. No real payment is taken.</p>
+  <button type="submit" class="btn btn-primary">Place order</button>
+</form>
 </main>
